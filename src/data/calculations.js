@@ -177,17 +177,6 @@ export function weightProgress(data) {
 
 // ---- configurable goals -------------------------------------------------
 
-// The five goal types every install starts with. Each maps to a static
-// Setup-entered "current" value (profile) and target (goals) — unlike
-// weight, these don't have a daily log to trend from, so they're shown
-// as a plain current-vs-target comparison, not a time series.
-const BUILT_IN_GOALS = [
-  { id: 'vo2', label: 'VO2 Max', unit: '', direction: 'up', profileField: 'currentVO2', goalField: 'vo2Goal' },
-  { id: 'run5k', label: '5km time', unit: 'min', direction: 'down', profileField: 'current5kPB', goalField: 'run5kGoal' },
-  { id: 'run10k', label: '10km time', unit: 'min', direction: 'down', profileField: 'current10kPB', goalField: 'run10kGoal' },
-  { id: 'cycling', label: 'Cycling', unit: 'mi/week', direction: 'up', profileField: 'currentCyclingPerWeek', goalField: 'cyclingGoal' },
-]
-
 // A percentage only makes sense for "up" goals, where 0 is a natural,
 // honest starting line (0 VO2, 0 miles cycled). A "down" goal like a 5km
 // time has no equivalent natural baseline — there's no meaningful "0
@@ -196,19 +185,6 @@ const BUILT_IN_GOALS = [
 function goalPercent(current, target, direction) {
   if (current == null || target == null || direction !== 'up' || target <= 0) return null
   return round1(Math.min(100, Math.max(0, (current / target) * 100)))
-}
-
-// The built-in goals the person has switched on and actually given a
-// target — a goal nobody set a number for yet has nothing to show.
-export function enabledBuiltInGoals(data) {
-  const enabled = data.goals.enabled || {}
-  return BUILT_IN_GOALS.filter((g) => enabled[g.id] !== false)
-    .map((g) => {
-      const current = data.profile[g.profileField]
-      const target = data.goals[g.goalField]
-      return { ...g, current, target, percent: goalPercent(current, target, g.direction) }
-    })
-    .filter((g) => g.target != null)
 }
 
 // User-defined goals, each a hand-updated current-vs-target number.

@@ -3,7 +3,6 @@ import { Card } from '../components/Card'
 import {
   updateProfile,
   updateGoals,
-  setGoalEnabled,
   addCustomGoal,
   updateCustomGoal,
   deleteCustomGoal,
@@ -11,6 +10,7 @@ import {
   resetAll,
 } from '../actions'
 import { exportToFile, importFromFile } from '../data/storage'
+import { GOAL_PRESETS } from '../data/goalPresets'
 
 // min/max are sanity bounds, not real limits — they exist to catch an
 // obvious typo (1039 instead of 103.9) before it quietly skews a
@@ -40,15 +40,14 @@ function NumberField({ label, value, onChange, optional, min, max }) {
   )
 }
 
-const BUILT_IN_TOGGLES = [
-  { id: 'vo2', label: 'VO2 Max' },
-  { id: 'run5k', label: '5km time' },
-  { id: 'run10k', label: '10km time' },
-  { id: 'cycling', label: 'Cycling' },
-]
-
-function blankCustomGoal() {
-  return { label: '', unit: '', target: '', current: '', direction: 'up' }
+function blankCustomGoal(preset) {
+  return {
+    label: preset?.label ?? '',
+    unit: preset?.unit ?? '',
+    target: '',
+    current: '',
+    direction: preset?.direction ?? 'up',
+  }
 }
 
 function CustomGoalForm({ initial, onSave, onCancel }) {
@@ -108,11 +107,16 @@ export function SetupScreen({ data, onUpdate }) {
   const fileInput = useRef(null)
   const [importError, setImportError] = useState(null)
   const [editingCustomId, setEditingCustomId] = useState(null) // null closed, 'new' = adding, else goal id
+  const [newGoalDraft, setNewGoalDraft] = useState(blankCustomGoal())
 
   const setProfile = (patch) => onUpdate(updateProfile(data, patch))
   const setGoals = (patch) => onUpdate(updateGoals(data, patch))
-  const enabled = data.goals.enabled || {}
   const customGoals = data.goals.custom || []
+
+  function startNewGoal(preset) {
+    setNewGoalDraft(blankCustomGoal(preset))
+    setEditingCustomId('new')
+  }
 
   async function handleImportFile(e) {
     const file = e.target.files[0]
@@ -138,52 +142,29 @@ export function SetupScreen({ data, onUpdate }) {
       <Card>
         <div className="card-heading">Your stats</div>
         <NumberField label="Current weight (kg)" value={data.profile.currentWeight} onChange={(v) => setProfile({ currentWeight: v })} min="20" max="400" />
-        <NumberField label="VO2 Max" value={data.profile.currentVO2} onChange={(v) => setProfile({ currentVO2: v })} min="0" max="100" />
-        <NumberField label="5km PB (min)" value={data.profile.current5kPB} onChange={(v) => setProfile({ current5kPB: v })} optional min="0" max="500" />
-        <NumberField label="10km PB (min)" value={data.profile.current10kPB} onChange={(v) => setProfile({ current10kPB: v })} optional min="0" max="500" />
-        <NumberField label="Cycling per week (miles)" value={data.profile.currentCyclingPerWeek} onChange={(v) => setProfile({ currentCyclingPerWeek: v })} optional min="0" max="2000" />
       </Card>
 
       <Card>
-        <div className="card-heading">Your goals</div>
+        <div className="card-heading">Weight goal</div>
         <NumberField label="Weight goal (kg)" value={data.goals.weightGoal} onChange={(v) => setGoals({ weightGoal: v })} min="20" max="400" />
-
-        {BUILT_IN_TOGGLES.map((toggle) => {
-          const fieldMap = { vo2: 'vo2Goal', run5k: 'run5kGoal', run10k: 'run10kGoal', cycling: 'cyclingGoal' }
-          const goalField = fieldMap[toggle.id]
-          const isEnabled = enabled[toggle.id] !== false
-          const checkboxId = `goal-toggle-${toggle.id}`
-          return (
-            <div key={toggle.id} className="field">
-              <label className="field-label" htmlFor={checkboxId} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <input
-                  id={checkboxId}
-                  type="checkbox"
-                  checked={isEnabled}
-                  onChange={(e) => onUpdate(setGoalEnabled(data, toggle.id, e.target.checked))}
-                />
-                Track {toggle.label}
-              </label>
-              {isEnabled && (
-                <NumberField
-                  label={`${toggle.label} goal`}
-                  value={data.goals[goalField]}
-                  onChange={(v) => setGoals({ [goalField]: v })}
-                  optional
-                  min="0"
-                  max="2000"
-                />
-              )}
-            </div>
-          )
-        })}
       </Card>
 
       <Card>
-        <div className="card-heading">Custom goals</div>
+        <div className="card-heading">Other goals</div>
         <p className="tiny">
-          Anything not covered above — track your own number against your own target.
+          Weight is the only goal built into the app — everything else is yours to define.
+          Start from a common one or write your own.
         </p>
+
+        {editingCustomId !== 'new' && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: 'var(--gap)' }}>
+            {GOAL_PRESETS.map((preset) => (
+              <button key={preset.label} type="button" className="btn-link" onClick={() => startNewGoal(preset)}>
+                + {preset.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {customGoals.map((goal) =>
           editingCustomId === goal.id ? (
@@ -224,7 +205,7 @@ export function SetupScreen({ data, onUpdate }) {
 
         {editingCustomId === 'new' ? (
           <CustomGoalForm
-            initial={blankCustomGoal()}
+            initial={newGoalDraft}
             onSave={(goal) => {
               onUpdate(addCustomGoal(data, goal))
               setEditingCustomId(null)
@@ -232,8 +213,8 @@ export function SetupScreen({ data, onUpdate }) {
             onCancel={() => setEditingCustomId(null)}
           />
         ) : (
-          <button type="button" className="btn btn-wide" style={{ marginTop: 'var(--gap)' }} onClick={() => setEditingCustomId('new')}>
-            + Add a custom goal
+          <button type="button" className="btn btn-wide" onClick={() => startNewGoal()}>
+            + Add a goal from scratch
           </button>
         )}
       </Card>

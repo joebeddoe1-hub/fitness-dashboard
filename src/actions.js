@@ -48,13 +48,6 @@ export function updateGoals(data, patch) {
   return { ...data, goals: { ...data.goals, ...patch } }
 }
 
-export function setGoalEnabled(data, goalId, enabled) {
-  return {
-    ...data,
-    goals: { ...data.goals, enabled: { ...data.goals.enabled, [goalId]: enabled } },
-  }
-}
-
 function makeCustomGoalId() {
   return `custom-${Date.now()}-${Math.floor(Math.random() * 10000)}`
 }

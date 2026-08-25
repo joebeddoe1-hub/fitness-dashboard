@@ -16,25 +16,21 @@ export function defaultData() {
   return {
     profile: {
       currentWeight: null,
-      currentVO2: null,
-      current5kPB: null,
-      current10kPB: null,
-      currentCyclingPerWeek: null,
     },
     goals: {
+      // Weight is the only goal type with real, dedicated support — a
+      // daily log, a weekly average, a trend, a pace projection. Every
+      // other goal (VO2, a 5km time, cycling, or anything else) is a
+      // user-defined entry in `custom` instead of its own hardcoded
+      // field: no goal gets to be "built in" just because it shipped
+      // with the app, so nobody's stuck with a goal card for something
+      // they don't care about.
       weightGoal: null,
-      vo2Goal: null,
-      run5kGoal: null,
-      run10kGoal: null,
-      cyclingGoal: null,
-      // Lets Setup hide a goal card entirely rather than just leaving its
-      // target blank — someone who doesn't cycle shouldn't have to look
-      // at an empty cycling goal every time they open Goals.
-      enabled: { vo2: true, run5k: true, run10k: true, cycling: true },
-      // User-defined goals beyond the built-in five. Each is a simple
-      // current-vs-target number the person updates by hand on the
-      // Goals screen — not a daily time series like weight, since a
-      // custom metric has no dedicated dailyLogs field to log against.
+      // Each is a simple current-vs-target number the person updates by
+      // hand on the Goals screen — not a daily time series like weight,
+      // since a custom metric has no dedicated dailyLogs field to log
+      // against. May start from a preset (see goalPresets.js) or be
+      // typed from scratch.
       custom: [],
     },
     dailyLogs: [],

@@ -8,34 +8,14 @@ import {
   weekOverWeekChange,
   weightSeries,
   projectedPace,
-  enabledBuiltInGoals,
   customGoalsWithProgress,
 } from '../data/calculations'
 import { updateCustomGoal } from '../actions'
 import { todayString } from '../format'
 
-// One row for a secondary goal — VO2, a 5km time, or a custom goal.
-// These don't have a daily log to trend from, so it's just current vs
-// target, with a bar only where a 0-baseline percentage is honest (see
-// goalPercent's comment in calculations.js).
-function GoalRow({ label, current, target, unit, percent }) {
-  return (
-    <div className="row-name">
-      <div style={{ width: '100%' }}>
-        <div className="macro-row">
-          <span>{label}</span>
-          <span className="muted">
-            {current ?? '—'}
-            {unit} → {target}
-            {unit}
-          </span>
-        </div>
-        {percent !== null && <ProgressBar percent={percent} />}
-      </div>
-    </div>
-  )
-}
-
+// One row for a user-defined goal — no daily log to trend from, so
+// it's just current vs target, with a bar only where a 0-baseline
+// percentage is honest (see goalPercent's comment in calculations.js).
 function CustomGoalRow({ goal, onUpdate }) {
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(String(goal.current))
@@ -99,88 +79,77 @@ export function GoalsScreen({ data, onUpdate }) {
   const change = weekOverWeekChange(data.dailyLogs)
   const series = weightSeries(data.dailyLogs, 14)
   const pace = projectedPace(data.dailyLogs, data.goals.weightGoal)
-  const otherGoals = enabledBuiltInGoals(data)
   const customGoals = customGoalsWithProgress(data)
-
-  if (!progress) {
-    return (
-      <Card>
-        <div className="card-heading">Weight goal</div>
-        <p className="muted">
-          Set your current weight and goal weight on the Setup tab to start tracking progress.
-        </p>
-      </Card>
-    )
-  }
 
   return (
     <>
-      <Card>
-        <div className="card-heading">Weight goal</div>
-        <div className="big-number">
-          {progress.start} kg → {progress.goal} kg
-        </div>
-        <p className="muted">{progress.toGo} kg to go</p>
-        <ProgressBar percent={progress.percent} />
-        <p className="tiny">{progress.percent}% of the way there</p>
-      </Card>
-
-      <Card>
-        <div className="card-heading">Weekly average</div>
-        {weekly.average !== null ? (
-          <>
-            <div className="big-number">{weekly.average} kg</div>
-            {change !== null ? (
-              <p className="muted">
-                vs last week: {change > 0 ? '+' : ''}
-                {change} kg
-              </p>
-            ) : (
-              <p className="tiny">Week-over-week change needs a few more days logged in the last two weeks.</p>
-            )}
-          </>
-        ) : (
-          <p className="muted">
-            Weekly average needs {weekly.neededMore} more day{weekly.neededMore === 1 ? '' : 's'} logged
-            this week ({weekly.loggedDays}/7 so far).
-          </p>
-        )}
-      </Card>
-
-      <Card>
-        <div className="card-heading">Last 2 weeks</div>
-        <Sparkline points={series} />
-      </Card>
-
-      <Card>
-        <div className="card-heading">Pace</div>
-        {!pace.available && (
-          <p className="muted">
-            Not enough data yet to project a pace — logging most days for two weeks will unlock this.
-          </p>
-        )}
-        {pace.available && !pace.onTrack && <p className="muted">{pace.message}</p>}
-        {pace.available && pace.onTrack && (
-          <p className="muted">
-            On track for {pace.weeksRemaining} more week{pace.weeksRemaining === 1 ? '' : 's'} at{' '}
-            {pace.ratePerMonth} kg/month ({pace.ratePerWeek} kg last week).
-          </p>
-        )}
-      </Card>
-
-      {otherGoals.length > 0 && (
+      {!progress ? (
         <Card>
-          <div className="card-heading">Other goals</div>
-          {otherGoals.map((g) => (
-            <GoalRow key={g.id} label={g.label} current={g.current} target={g.target} unit={g.unit} percent={g.percent} />
-          ))}
-          <p className="tiny">Update these from the Setup tab.</p>
+          <div className="card-heading">Weight goal</div>
+          <p className="muted">
+            Set your current weight and goal weight on the Setup tab to start tracking progress.
+          </p>
         </Card>
+      ) : (
+        <>
+          <Card>
+            <div className="card-heading">Weight goal</div>
+            <div className="big-number">
+              {progress.start} kg → {progress.goal} kg
+            </div>
+            <p className="muted">{progress.toGo} kg to go</p>
+            <ProgressBar percent={progress.percent} />
+            <p className="tiny">{progress.percent}% of the way there</p>
+          </Card>
+
+          <Card>
+            <div className="card-heading">Weekly average</div>
+            {weekly.average !== null ? (
+              <>
+                <div className="big-number">{weekly.average} kg</div>
+                {change !== null ? (
+                  <p className="muted">
+                    vs last week: {change > 0 ? '+' : ''}
+                    {change} kg
+                  </p>
+                ) : (
+                  <p className="tiny">Week-over-week change needs a few more days logged in the last two weeks.</p>
+                )}
+              </>
+            ) : (
+              <p className="muted">
+                Weekly average needs {weekly.neededMore} more day{weekly.neededMore === 1 ? '' : 's'} logged
+                this week ({weekly.loggedDays}/7 so far).
+              </p>
+            )}
+          </Card>
+
+          <Card>
+            <div className="card-heading">Last 2 weeks</div>
+            <Sparkline points={series} />
+          </Card>
+
+          <Card>
+            <div className="card-heading">Pace</div>
+            {!pace.available && (
+              <p className="muted">
+                Not enough data yet to project a pace — logging most days for two weeks will unlock this.
+              </p>
+            )}
+            {pace.available && !pace.onTrack && <p className="muted">{pace.message}</p>}
+            {pace.available && pace.onTrack && (
+              <p className="muted">
+                On track for {pace.weeksRemaining} more week{pace.weeksRemaining === 1 ? '' : 's'} at{' '}
+                {pace.ratePerMonth} kg/month ({pace.ratePerWeek} kg last week).
+              </p>
+            )}
+          </Card>
+        </>
       )}
 
       {customGoals.length > 0 && (
         <Card>
-          <div className="card-heading">Custom goals</div>
+          <div className="card-heading">Other goals</div>
           {customGoals.map((g) => (
             <CustomGoalRow
               key={g.id}
