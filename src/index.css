@@ -208,6 +208,11 @@ button, input {
   text-decoration: none;
 }
 
+.btn-link:disabled {
+  color: var(--fb-light-blue);
+  cursor: not-allowed;
+}
+
 .btn-link:hover {
   text-decoration: underline;
 }

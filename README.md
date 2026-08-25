@@ -1,16 +1,49 @@
-# React + Vite
+# Fitness Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A private, single-user fitness/weight/nutrition tracker. Vite + React,
+no backend — all data lives in `localStorage` in your browser. See
+`~/Projects/CONVENTIONS.md` and the code comments for the reasoning
+behind the layering (`data/` → `actions.js` → `components/` → `screens/`).
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+## Deploying to Netlify
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The repo is already set up for it (`netlify.toml`: build command
+`npm run build`, publish directory `dist`). Two ways to actually put it
+live — both need your own Netlify account, so this is on you to run:
 
-## Expanding the Oxlint configuration
+**Option A — connect the Git repo (recommended, auto-deploys on push)**
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+1. Push this repo to GitHub (or GitLab/Bitbucket).
+2. On [app.netlify.com](https://app.netlify.com), "Add new site" →
+   "Import an existing project" → pick the repo. Netlify reads
+   `netlify.toml` automatically — no settings to fill in.
+3. Every push to `main` redeploys automatically.
+
+**Option B — CLI deploy, no Git host needed**
+
+```bash
+npm install -g netlify-cli
+netlify login          # opens a browser to authorize your account
+netlify init            # links this folder to a new or existing Netlify site
+npm run build
+netlify deploy --prod   # ships the dist/ folder
+```
+
+## Sharing with someone else
+
+Whoever opens the deployed URL gets their **own** fresh copy — the app
+ships with neutral defaults, not your weight or goals, and their data
+lives only in their own browser's `localStorage`. Nothing is shared
+between users because there's no backend; two people on the same URL
+never see each other's data.
+
+If you want live integrations later (Strava, photo-to-macros via the
+Claude API), those need real server-held secrets, which Netlify
+Functions can provide — worth revisiting once the static app is live.

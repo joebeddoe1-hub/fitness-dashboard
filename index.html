@@ -11,6 +11,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <!-- iOS ignores the manifest's icons for the home-screen tile; it
+         needs its own apple-touch-icon link, or it falls back to a
+         screenshot thumbnail instead of a proper icon. -->
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="manifest" href="/manifest.json" />
     <title>Fitness Dashboard</title>
   </head>

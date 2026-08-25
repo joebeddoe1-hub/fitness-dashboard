@@ -5,6 +5,7 @@
 // swap localStorage for a real database?" test pass: only this file and
 // App.jsx would need to change, no screen would notice.
 import { defaultData } from './defaultData'
+import { todayString } from '../format'
 
 const STORAGE_KEY = 'fitness-dashboard-data'
 
@@ -47,7 +48,7 @@ export function exportToFile(data) {
   })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
-  const date = new Date().toISOString().slice(0, 10)
+  const date = todayString()
   a.href = url
   a.download = `fitness-dashboard-${date}.json`
   a.click()

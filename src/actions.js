@@ -48,6 +48,32 @@ export function updateGoals(data, patch) {
   return { ...data, goals: { ...data.goals, ...patch } }
 }
 
+export function setGoalEnabled(data, goalId, enabled) {
+  return {
+    ...data,
+    goals: { ...data.goals, enabled: { ...data.goals.enabled, [goalId]: enabled } },
+  }
+}
+
+function makeCustomGoalId() {
+  return `custom-${Date.now()}-${Math.floor(Math.random() * 10000)}`
+}
+
+export function addCustomGoal(data, goal) {
+  const custom = [...(data.goals.custom || []), { ...goal, id: makeCustomGoalId() }]
+  return { ...data, goals: { ...data.goals, custom } }
+}
+
+export function updateCustomGoal(data, goalId, patch) {
+  const custom = (data.goals.custom || []).map((g) => (g.id === goalId ? { ...g, ...patch } : g))
+  return { ...data, goals: { ...data.goals, custom } }
+}
+
+export function deleteCustomGoal(data, goalId) {
+  const custom = (data.goals.custom || []).filter((g) => g.id !== goalId)
+  return { ...data, goals: { ...data.goals, custom } }
+}
+
 function findMealDayIndex(meals, date) {
   return meals.findIndex((day) => day.date === date)
 }

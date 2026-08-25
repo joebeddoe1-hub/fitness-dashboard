@@ -1,0 +1,11 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  # There's no router yet — everything is one page with in-memory tab
+  # state — but this makes sure a future deep link or a browser refresh
+  # never 404s against Netlify's static file server.
+  from = "/*"
+  to = "/index.html"
+  status = 200

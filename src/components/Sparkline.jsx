@@ -21,13 +21,22 @@ export function Sparkline({ points, width = 300, height = 60 }) {
   })
 
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-      <polyline
-        points={coords.join(' ')}
-        fill="none"
-        stroke="var(--fb-blue)"
-        strokeWidth="2"
-      />
-    </svg>
+    <div>
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+        <polyline
+          points={coords.join(' ')}
+          fill="none"
+          stroke="var(--fb-blue)"
+          strokeWidth="2"
+        />
+      </svg>
+      {/* The line alone can't tell you the actual numbers — these are
+          the two ends of its y-axis, so a glance says what "the top" and
+          "the bottom" of the wiggle actually mean in kg. */}
+      <div className="tiny" style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <span>{min} kg</span>
+        <span>{max} kg</span>
+      </div>
+    </div>
   )
 }

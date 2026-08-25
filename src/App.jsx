@@ -35,7 +35,7 @@ function App() {
       <TopBar title={TITLES[tab]} />
       <div className="content">
         {tab === 'today' && <TodayScreen data={data} onUpdate={setData} onNavigate={setTab} />}
-        {tab === 'goals' && <GoalsScreen data={data} />}
+        {tab === 'goals' && <GoalsScreen data={data} onUpdate={setData} />}
         {tab === 'nutrition' && <NutritionScreen data={data} onUpdate={setData} />}
         {tab === 'insights' && <InsightsScreen data={data} />}
         {tab === 'setup' && <SetupScreen data={data} onUpdate={setData} />}

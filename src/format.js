@@ -2,24 +2,26 @@
 // a date string is built the same way everywhere.
 
 // 'YYYY-MM-DD' in local time — matches the date field used throughout
-// dailyLogs/meals. Deliberately not toISOString(), which reports UTC
-// and would roll over to tomorrow's date for anyone west of Greenwich
-// in the evening.
-export function todayString() {
-  const d = new Date()
+// dailyLogs/meals. Deliberately not toISOString(), which reports UTC:
+// at 11pm in a timezone ahead of UTC, toISOString() has already rolled
+// over to tomorrow's date. Every date-shifting helper in this file (and
+// DateNav) goes through this one function so that bug can only exist in
+// one place, not be re-introduced piecemeal.
+export function formatLocalDate(d) {
   const year = d.getFullYear()
   const month = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
 
+export function todayString() {
+  return formatLocalDate(new Date())
+}
+
 export function daysAgoString(n) {
   const d = new Date()
   d.setDate(d.getDate() - n)
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
+  return formatLocalDate(d)
 }
 
 export function formatDateShort(dateString) {

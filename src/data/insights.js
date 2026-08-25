@@ -8,7 +8,7 @@
 // overeat" is a claim ten days of self-logged data can't back up.
 import { getMealsForDate, mealTotals, projectedPace } from './calculations'
 
-const MIN_SAMPLE = 3 // fewer data points than this and a pattern is just noise
+const MIN_SAMPLE = 5 // fewer data points than this and a pattern is just noise
 
 export function generateInsights(data, targetCalories) {
   const insights = []
