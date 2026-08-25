@@ -1,0 +1,9 @@
+{
+  "name": "Fitness Dashboard",
+  "short_name": "Fitness",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e9ebee",
+  "theme_color": "#3b5998",
+  "icons": []
+}
